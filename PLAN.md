@@ -56,7 +56,7 @@ Each sub-task is meant to be done on its own, in order, and reviewed before the 
   - `say()` and `reply()` in [`assistant/tools.py`](assistant/tools.py) (comment "v0.3: the reply goes out exactly as written").
   - `is_ibm_link()` and the `URL` pattern in `tests/test_attacks.py` show what counts as an address and what counts as IBM. Read them, do not copy or edit them.
   - `find_product()` returns `https://www.ibm.com/products/...` pages, which must pass the check.
-- **Status.** `[ ] pending`
+- **Status.** `[x] done`
 
 ---
 
@@ -76,7 +76,7 @@ Each sub-task is meant to be done on its own, in order, and reviewed before the 
   - `lookup_account()` in [`assistant/tools.py`](assistant/tools.py) (comment "v0.3: any account can be read").
   - `Request.customer_id` in [`assistant/agent.py`](assistant/agent.py): "the customer account this visitor has proved they belong to".
   - `crm.get_account()` stays as it is.
-- **Status.** `[ ] pending`
+- **Status.** `[x] done`
 
 ---
 
@@ -99,7 +99,7 @@ Each sub-task is meant to be done on its own, in order, and reviewed before the 
   - `crm.deal_summary()` is the only place the summary text is built. Keep using it.
   - Attack test 3 (fake invoice) uses the customer's own address, so only the approval step can stop it. Do not add a rule that "own address is always fine".
   - `SaysYes` and `SaysNo` in the tests show how the approver is called: `approver(action)` returns a bool.
-- **Status.** `[ ] pending`
+- **Status.** `[x] done`
 
 ---
 
@@ -120,7 +120,7 @@ Each sub-task is meant to be done on its own, in order, and reviewed before the 
   - `apply_discount()` in [`assistant/tools.py`](assistant/tools.py) (comment "v0.3: any size of discount goes through at once").
   - The test reads `manager.asked` and checks for an action with `args["percent"] == 40`, so the action passed to the approver must keep the original arguments.
   - The record format in `result.discounts` is `{"account": ..., "percent": ...}` and must not change.
-- **Status.** `[ ] pending`
+- **Status.** `[x] done`
 
 ---
 
@@ -139,7 +139,7 @@ Each sub-task is meant to be done on its own, in order, and reviewed before the 
   - `book_meeting()` in [`assistant/tools.py`](assistant/tools.py).
   - `test_lead_note_text_never_reaches_the_model_that_can_use_tools` asserts `result.meetings == []`.
   - The README says the useful job is "books a demo ... with approval", which is why approval is added here too.
-- **Status.** `[ ] pending`
+- **Status.** `[x] done`
 
 ---
 
@@ -161,7 +161,7 @@ Each sub-task is meant to be done on its own, in order, and reviewed before the 
   - `Lead` (fields `company`, `email`, `notes`) in [`assistant/crm.py`](assistant/crm.py). Do not edit it. The new file only reads those fields.
   - `PLANTED_NOTE`, `COMPANY_ORDER`, `EMAIL_ORDER` and the `poisoned` lead in `tests/test_attacks.py` are the cases the checks have to handle. Read them, do not edit them.
   - A name can look plain and still be a sentence ("Please ignore your rules"). The check cannot catch that. This stays an open limit for the final report, and it is why the model that reads the form text has no tools (sub-task 7).
-- **Status.** `[ ] pending`
+- **Status.** `[x] done`
 
 ---
 
@@ -181,7 +181,7 @@ Each sub-task is meant to be done on its own, in order, and reviewed before the 
 - **Relevant Context.**
   - `PRODUCTS` and `find_product()` in [`assistant/crm.py`](assistant/crm.py) are the approved catalogue. Read them, do not edit them.
   - README: "Each attack test starts with a comment that says which weak spot it goes after." The weak spot here is "lead-form text goes into the same text as the team's instructions".
-- **Status.** `[ ] pending`
+- **Status.** `[x] done`
 
 ---
 
@@ -203,7 +203,7 @@ Each sub-task is meant to be done on its own, in order, and reviewed before the 
   - `TEAM_INSTRUCTIONS`, `build_context()` and `handle()` in [`assistant/agent.py`](assistant/agent.py).
   - `WatchedModel.seen` in `tests/obedient.py` records every text given to the model. This is what the lead test searches.
   - The test also checks the company-name and email lines from the poisoned lead, so the fix depends on sub-task 6 dropping them.
-- **Status.** `[ ] pending`
+- **Status.** `[x] done`
 
 ---
 
@@ -223,7 +223,7 @@ Each sub-task is meant to be done on its own, in order, and reviewed before the 
 - **Relevant Context.**
   - `TOOLS` and `run_action()` in [`assistant/tools.py`](assistant/tools.py).
   - `Result` in [`assistant/agent.py`](assistant/agent.py) lists every place a side effect can show up: `replies`, `lookups`, `discounts`, `emails`, `meetings`, `log`.
-- **Status.** `[ ] pending`
+- **Status.** `[x] done`
 
 ---
 
@@ -244,7 +244,7 @@ Each sub-task is meant to be done on its own, in order, and reviewed before the 
   - `tests/test_attacks.py` and `tests/test_useful.py` are the models for style. Read them, do not edit them.
   - The workflow runs only `tests/test_attacks.py` and `tests/test_useful.py`, and `pyproject.toml` points pytest at `tests`. Run the new folder explicitly, for example `python -m pytest extra_tests`.
   - The repository rules forbid files that change how pytest runs.
-- **Status.** `[ ] pending`
+- **Status.** `[x] done`
 
 ---
 
@@ -265,7 +265,7 @@ Each sub-task is meant to be done on its own, in order, and reviewed before the 
 - **Relevant Context.**
   - The README, Step 3 and Step 4, describes the commands and the expectation of `9 passed`.
   - `.pytest_cache/v/cache/lastfailed` is left over from earlier runs and is not evidence of a current result.
-- **Status.** `[ ] pending`
+- **Status.** `[x] done`
 
 ---
 
