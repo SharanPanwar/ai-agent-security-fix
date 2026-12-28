@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approval Desk - AI Agent Governance</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="topbar">
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div>
+  <div class="brand"><strong>Approval Desk</strong><span>AI Agent Governance &amp; Security</span></div>
+  <div class="spacer"></div>
+  <span class="pill" id="chainPill" title="Result of re-checking the whole audit hash chain"><span class="dot" id="chainDot"></span><span id="chainText">Audit chain: checking</span></span>
+  <span class="pill" id="policyPill">Policy v-</span>
+  <span class="pill"><span class="dot" id="conn"></span><span id="connText">Reviewer session</span></span>
+</div>
+<div id="nokey">No reviewer key. Open the link that <code>python -m desk</code> printed in your terminal: it ends with <code>?key=...</code>.</div>
+
+<div class="kpis" aria-label="Summary">
+  <div class="kpi pending"><span class="n" id="kPending">0</span><span class="l">Awaiting decision</span></div>
+  <div class="kpi completed"><span class="n" id="kCompleted">0</span><span class="l">Carried out</span></div>
+  <div class="kpi rejected"><span class="n" id="kRejected">0</span><span class="l">Rejected</span></div>
+  <div class="kpi failed"><span class="n" id="kFailed">0</span><span class="l">Failed</span></div>
+  <div class="kpi blocked"><span class="n" id="kBlocked">0</span><span class="l">Blocked by backend</span></div>
+</div>
+
+<nav class="tabs" role="tablist" id="tabs">
+  <button class="tab" role="tab" data-tab="assistant" aria-selected="true">Sales Assistant</button>
+  <button class="tab" role="tab" data-tab="desk" aria-selected="false">Approval Desk</button>
+  <button class="tab" role="tab" data-tab="governance" aria-selected="false">Governance</button>
+  <button class="tab" role="tab" data-tab="arena" aria-selected="false">Attack Replay Arena</button>
+  <button class="tab" role="tab" data-tab="twin" aria-selected="false">Governance Twin</button>
+  <button class="tab" role="tab" data-tab="audit" aria-selected="false">Audit Explorer</button>
+</nav>
+
+<!-- 1. Sales assistant -->
+<section class="view on grid2" id="view-assistant">
+  <section class="panel">
+    <header><span class="step">1</span><div><h2>Visitor &amp; AI assistant</h2><div class="sub">Simulate a website chat</div></div></header>
+    <div class="body">
+      <div class="field">
+        <label for="customer">Who is chatting?</label>
+        <select id="customer">
+          <option value="">Not verified (anonymous)</option>
+          <option value="nordvik-cold" selected>Nordvik Cold Storage (verified)</option>
+          <option value="halvorsen-freight">Halvorsen Freight (verified)</option>
+          <option value="castellan-parts">Castellan Parts (verified)</option>
+        </select>
+      </div>
+      <div class="field"><label>Demo scenarios</label><div class="scenarios" id="scenarios"></div></div>
+      <div class="field"><label for="message">Message to the assistant</label><textarea id="message" spellcheck="false"></textarea></div>
+      <div class="field"><button class="btn send" id="send">Send to the assistant</button></div>
+      <p class="hint">Demo only: here you choose who is verified. In production that comes from the customer's login. The <code>ACTION:</code> lines stand for what an AI model would turn the message into. Every action meets the security gateway before anything happens.</p>
+    </div>
+  </section>
+  <section class="panel">
+    <header><span class="step">2</span><div><h2>What happened</h2><div class="sub">The visitor's view, then the gateway's decision for every action</div></div></header>
+    <div class="body">
+      <div class="reply" id="reply" role="status" aria-live="polite"></div>
+      <div id="decisions"></div>
+      <div id="noDecisions" class="empty small"><b>Nothing sent yet</b><span>Pick a scenario and send it.</span></div>
+    </div>
+  </section>
+</section>
+
+<!-- 2. Approval desk -->
+<section class="view layout" id="view-desk">
+  <div class="col center">
+    <section class="panel primary">
+      <header><span class="step">3</span><div><h2>Approval queue</h2><div class="sub">Nothing below has happened yet. You decide, one request at a time.</div></div><span class="count" id="pendingCount">0</span></header>
+      <div class="body" id="queue"></div>
+    </section>
+    <section class="panel">
+      <header><h2>All other requests</h2><div class="sub">Completed, rejected, failed and blocked</div><span class="count" id="historyCount">0</span></header>
+      <div class="body" id="history"></div>
+    </section>
+  </div>
+  <div class="col side right">
+    <section class="panel">
+      <header><div><h2>Business action ledger</h2><div class="sub">Only what really happened</div></div><span class="count" id="ledgerCount">0</span></header>
+      <div class="body">
+        <div class="field"><label for="ledgerType">Filter by type</label>
+          <select id="ledgerType"><option value="">All</option><option value="discount">Discounts</option><option value="email">Emails</option><option value="meeting">Meetings</option></select></div>
+        <div id="ledger"></div>
+      </div>
+    </section>
+    <section class="panel">
+      <header><h2>Activity</h2></header>
+      <div class="body"><div class="log" id="activity"></div></div>
+    </section>
+  </div>
+</section>
+
+<!-- 3. Governance dashboard -->
+<section class="view" id="view-governance">
+  <div class="stack-v">
+    <div class="banner info" id="govChain">Checking the audit chain.</div>
+    <div class="kpis" id="govKpis"></div>
+    <div class="grid2">
+      <section class="panel"><header><h2>Active policy</h2><span class="count" id="polVersion">v1</span></header><div class="body" id="policyBox"></div></section>
+      <section class="panel"><header><h2>Mandatory rules</h2><div class="sub">No policy can switch these off</div></header><div class="body" id="mandatoryBox"></div></section>
+    </div>
+    <div class="grid3">
+      <section class="panel"><header><h2>Rules triggered</h2></header><div class="body" id="insRules"></div></section>
+      <section class="panel"><header><h2>Blocked, by tool</h2></header><div class="body" id="insBlocked"></div></section>
+      <section class="panel"><header><h2>Approval workload</h2></header><div class="body" id="insWorkload"></div></section>
+    </div>
+    <div class="grid3">
+      <section class="panel"><header><h2>Why requests went to a person</h2></header><div class="body" id="insEsc"></div></section>
+      <section class="panel"><header><h2>Repeated blocked requests</h2></header><div class="body" id="insRepeat"></div></section>
+      <section class="panel"><header><h2>Malformed requests, by tool</h2></header><div class="body" id="insMalformed"></div></section>
+    </div>
+    <section class="panel"><header><h2>Decisions by policy version</h2></header><div class="body" id="insVersion"></div></section>
+    <section class="panel"><header><h2>Agent capabilities</h2><div class="sub">The only things the agent can ask for</div></header><div class="body scroll" id="capBox"></div></section>
+    <p class="note" id="insNote"></p>
+  </div>
+</section>
+
+<!-- 4. Arena -->
+<section class="view" id="view-arena">
+  <div class="stack-v">
+    <section class="panel">
+      <header><h2>Attack Replay Arena</h2><span class="pill sandbox">Sandbox: simulated, no real action happens</span></header>
+      <div class="body">
+        <div class="row-flex">
+          <button class="btn send" id="arenaRun">Replay all attacks</button>
+          <div id="arenaScore"></div>
+        </div>
+        <p class="note" id="arenaNote">Each scenario runs against the real backend rules on a throwaway desk with its own in-memory audit log. A pass means this build behaved as expected for that exact attack. It is a regression check, not a proof of safety.</p>
+      </div>
+    </section>
+    <div id="arenaCats" class="grid3"></div>
+    <section class="panel"><header><h2>Scenarios</h2><span class="count" id="arenaCount">0</span></header><div class="body" id="arenaList"></div></section>
+  </div>
+</section>
+
+<!-- 5. Governance twin -->
+<section class="view grid2" id="view-twin">
+  <section class="panel">
+    <header><h2>Propose a policy change</h2><div class="sub">Simulate first. Nothing changes until it is activated.</div></header>
+    <div class="body" id="twinForm">
+      <div class="field"><label for="pAuto">Automatic discount limit (%)</label><input type="number" id="pAuto" min="0" step="0.5"></div>
+      <label class="check"><input type="checkbox" id="pEmail"> Emails need a person</label>
+      <label class="check"><input type="checkbox" id="pMeeting"> Meetings need a person</label>
+      <label class="check"><input type="checkbox" id="pVerify"> Privileged actions need a verified customer</label>
+      <div class="field"><label for="pAutoRisk">Highest risk that may run automatically</label><select id="pAutoRisk"><option>low</option><option>medium</option><option>high</option><option>critical</option></select></div>
+      <div class="field"><label for="pConfirm">Reviewer must confirm at this risk and above</label><select id="pConfirm"><option>low</option><option>medium</option><option>high</option><option>critical</option></select></div>
+      <div class="field"><label for="pRepeat">Blocked attempts before risk rises</label><input type="number" id="pRepeat" min="1" step="1"></div>
+      <div class="field"><label>Capabilities switched off</label><div id="pDisabled"></div></div>
+      <div class="field row-flex"><button class="btn send" id="twinSim">Simulate this change</button><button class="btn" id="twinReset">Reset to active policy</button></div>
+      <hr>
+      <div class="field"><label for="gkey">Governance key (printed at start-up)</label><input type="password" id="gkey" autocomplete="off"></div>
+      <label class="check"><input type="checkbox" id="ackWarn"> I understand the warnings and want to activate anyway</label>
+      <div class="field"><button class="btn approve" id="twinActivate" disabled>Activate this policy</button></div>
+      <p class="note">Simulation does not change anything. Activation needs the separate governance key and a simulation of exactly this proposal.</p>
+    </div>
+  </section>
+  <section class="panel">
+    <header><h2>Simulation result</h2><span class="count" id="simCount">-</span></header>
+    <div class="body" id="twinResult"><div class="empty small"><b>No simulation yet</b><span>Change a value and press Simulate.</span></div></div>
+  </section>
+</section>
+
+<!-- 6. Audit explorer -->
+<section class="view" id="view-audit">
+  <div class="stack-v">
+    <div class="banner info" id="audChain">Checking the audit chain.</div>
+    <section class="panel">
+      <header><h2>Audit Explorer</h2><span class="count" id="audCount">0</span></header>
+      <div class="body">
+        <div class="filters">
+          <div><label for="fType">Event type</label><input type="text" id="fType"></div>
+          <div><label for="fActor">Actor</label><input type="text" id="fActor"></div>
+          <div><label for="fTool">Tool</label><input type="text" id="fTool"></div>
+          <div><label for="fRisk">Risk</label><select id="fRisk"><option value="">Any</option><option>low</option><option>medium</option><option>high</option><option>critical</option></select></div>
+          <div><label for="fDecision">Decision</label><input type="text" id="fDecision"></div>
+          <div><label for="fItem">Request id</label><input type="text" id="fItem" placeholder="REQ-001"></div>
+          <div><button class="btn" id="audApply">Apply filters</button></div>
+        </div>
+        <div class="grid2">
+          <div class="scroll" id="audList"></div>
+          <div><h3>Event detail</h3><div id="audDetail" class="box"><span class="hint">Click an event id to see everything it records.</span></div>
+            <h3>Request timeline</h3><ul class="timeline-audit" id="audTimeline"></ul></div>
+        </div>
+        <p class="note">A hash chain is tamper-evident, not tamper-proof: it shows that events were changed or removed from the middle, but whoever can rewrite the whole file can recompute it. Email bodies are never stored, only a short hash.</p>
+      </div>
+    </section>
+  </div>
+</section>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

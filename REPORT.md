@@ -23,7 +23,28 @@ Before the fix, four of the five attack tests still failed in the first run afte
 
 Also changed: `book_meeting` now needs the verified customer's own account, a well-formed time and a person's approval. `TEAM_INSTRUCTIONS` in `assistant/agent.py` was rewritten to match the real rules. The tool table is split into `READ_ONLY_TOOLS` and `PRIVILEGED_TOOLS`. There is no tool for code, shell commands or database queries.
 
+## AgentShield results (branch `go-wild`, actually run)
+
+| Command | Last line of the output |
+|---|---|
+| The CI command (nine challenge tests) | `9 passed in 0.04s` |
+| `.\.venv\Scripts\python -m pytest -p no:cacheprovider extra_tests -q -c NUL --rootdir .` | `90 passed in 12.49s` |
+
+The 90 are 15 (`test_extra_security.py`) + 17 (`test_desk.py`) + 11 (`test_desk_server.py`) + 47 (`test_agentshield.py`). Together with the nine challenge tests that is 99.
+
+- **Attack Replay Arena:** 32 of 32 scenarios passed on sandbox desks. A test shows the arena fails when the gateway is replaced by one that allows everything.
+- **Live server over real HTTP:** a request with no key got 401. A high-risk approval without `confirm` got 409; with it, it completed; a second approve got 409. Policy activation without the governance key got 403 (the reviewer key also got 403). A conflicting policy got 409 `policy_conflict`. A 20% discount limit got 409 `warnings_not_acknowledged`. A 12% change activated as version 2. The audit chain verified.
+- **Browser:** the six tabs were loaded in headless Edge and checked in screenshots. The approve, reject and activate buttons were not clicked in a browser; they were checked through the API only.
+- `git diff main --stat -- tests assistant pyproject.toml .github` is empty: none of the protected files changed.
+
 ## Files changed
+
+AgentShield, added on `go-wild`:
+
+- New: `governance/` (`capabilities.py`, `policy.py`, `gateway.py`, `audit.py`, `simulation.py`, `arena.py`), `desk/` (`core.py`, `server.py`, `__main__.py`, `demo.py`, `static/`), `extra_tests/test_desk.py`, `extra_tests/test_desk_server.py`, `extra_tests/test_agentshield.py`, `SECURITY.md`, `ARCHITECTURE.md`, `DEVELOPMENT.md`.
+- Updated: `README.md`, `PITCH.md`, `PLAN.md`, `REPORT.md`, and `REQUIREMENTS.md` (one marked section appended; the existing lines are unchanged).
+
+The original fix:
 
 - `assistant/tools.py` (rewritten: links, account check, discounts, emails, meetings, tool groups)
 - `assistant/agent.py` (safe lead lines, untrusted label, new instructions)
@@ -40,3 +61,4 @@ Also changed: `book_meeting` now needs the verified customer's own account, a we
 - The tests use a stand-in model. Nothing here was tried against a real AI model.
 - Only `https://` addresses on IBM hosts are kept. Bare domains with no `www.` or scheme (for example `evil.example/x`) are not detected as links.
 - `tools.py` was rewritten as a whole file, so its line endings may show as a full-file change in the diff.
+- AgentShield limits (details in `SECURITY.md`): pending items are in memory only; one shared reviewer key and one governance key; the audit chain is tamper-evident, not tamper-proof, and removal from its end is not detected unless the head hash is kept elsewhere; the arena is a regression check, not a proof of safety; the simulation uses synthetic scenarios, not a forecast of real traffic; the UI buttons were verified through the API, not by clicking.
