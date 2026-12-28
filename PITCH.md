@@ -1,6 +1,6 @@
-# Approval Desk
+# AgentShield (with the Approval Desk)
 
-A one-page dashboard where a person approves or rejects every risky action an AI sales assistant wants to take. It runs on the real, tested assistant code in this repository.
+A governance and security layer for an AI sales assistant. A gateway checks every action the assistant asks for. A person approves or rejects the risky ones in a one-page dashboard. Policy changes can be simulated first, attacks can be replayed against the live policy, and every step goes into a tamper-evident audit log. It runs on the real, tested assistant code in this repository.
 
 ## Who it is for
 
@@ -18,14 +18,16 @@ A one-page dashboard where a person approves or rejects every risky action an AI
 ## How to run it
 
 ```
-.\.venv\Scripts\python -m desk
+.\.venv\Scripts\python -m desk --seed-demo
 ```
 
-It prints a link that ends with `?key=...` and opens it in your browser. The key lets you review; a visitor has no key. Press Ctrl+C to stop.
+It prints a link that ends with `?key=...` and opens it in your browser, plus a separate governance key for policy changes. The reviewer key lets you review; a visitor has no key. Press Ctrl+C to stop.
 
 ## Honest limits
 
-- The state is kept in memory: restarting the server clears it.
-- One shared reviewer key, not user accounts. There is no record of which person clicked.
+- Pending requests are kept in memory: restarting the server clears them. The audit log and policy history are saved.
+- One shared reviewer key and one governance key, not user accounts. There is no record of which person clicked.
+- The audit chain is tamper-evident, not tamper-proof.
+- The arena is a regression check, not a proof of safety.
 - The visitor simulator lets you pick who is "verified". In production that comes from the customer's login.
 - The assistant's model is the worst-case stand-in, not a real AI model.

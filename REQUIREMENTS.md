@@ -67,3 +67,17 @@ Document:
 - The security controls implemented.
 - Tests executed and their actual results.
 - Any remaining limitations or unresolved risks.
+
+
+---
+
+## AgentShield extension (added later, on the `go-wild` branch; delete this section if you do not want it)
+
+Everything above is unchanged. These extra requirements describe the AgentShield layer built on top of the fixed assistant:
+
+- Every action the assistant asks for passes a security gateway before any tool runs. The gateway answers allow, approve (human needed), block or reject.
+- The rules live in a versioned policy. Changing the policy needs a separate governance key. Some rules cannot be switched off: the automatic discount ceiling (25%), approval for emails and meetings, and customer verification.
+- An approval covers exactly one action. If the tool, arguments, customer, recipient, percentage, deal or policy version change, the approval is refused.
+- Every step is written to a hash-chained audit log that can be checked for edits.
+- A fixed set of attack scenarios (the Attack Replay Arena) can be replayed against the active policy, and a policy change can be simulated before it is activated.
+- Remaining limits are stated in `SECURITY.md`.

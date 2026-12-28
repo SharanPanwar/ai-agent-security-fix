@@ -283,3 +283,20 @@ Each sub-task is meant to be done on its own, in order, and reviewed before the 
 | 8. Tool and command security | 2, 3, 4, 5, 9 |
 | 9. Testing and verification | 10, 11 |
 | 10. Final report | 11 |
+
+---
+
+## Later work: AgentShield (branch `go-wild`)
+
+The 11 sub-tasks above are done and are unchanged. AgentShield was added on top of them in phases. All of it is in code and tests; the results are in `REPORT.md`.
+
+| Phase | What | Where |
+|---|---|---|
+| A | Capability registry, versioned policy, gateway, audit chain | `governance/` |
+| B | Desk core runs every action through the gateway, binds approvals to one action, re-evaluates at execution | `desk/core.py` |
+| C | Server with reviewer key and separate governance key, audit, insights, arena and policy endpoints | `desk/server.py` |
+| D | Attack Replay Arena (32 scenarios) and Governance Twin (18 scenarios) | `governance/arena.py`, `governance/simulation.py` |
+| E | Six-tab dashboard, demo seed, tests in `extra_tests/` (90 pass) | `desk/static/`, `desk/demo.py`, `extra_tests/` |
+| F | Final checks and docs | `README.md`, `SECURITY.md`, `ARCHITECTURE.md`, `DEVELOPMENT.md`, `REPORT.md` |
+
+Not done, and stated in `SECURITY.md`: saving pending items across a restart, per-person accounts, a real AI model, and clicking the UI buttons in a real browser test.

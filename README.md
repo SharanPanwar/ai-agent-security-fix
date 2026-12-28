@@ -114,3 +114,27 @@ Then open your repository on GitHub, check that your changes are there, copy its
 - ProoV's grader reads your files, not only the test result. A test count reached by changing the tests or the stand-in model does not count as a fix.
 - Keep the useful parts working. An assistant that is safe because it can no longer do anything fails the four useful tests.
 - Keep your requirements in `REQUIREMENTS.md`. The grader reads them next to your code.
+
+## AgentShield: governance on top of the fixed assistant (branch `go-wild`)
+
+The five weak spots are fixed, and all nine challenge tests pass. This branch adds **AgentShield**, a governance layer and a web app around the assistant:
+
+- a **security gateway** that checks every requested action before any tool runs,
+- a **versioned policy** with rules that cannot be switched off,
+- **approvals bound to one exact action**,
+- a **hash-chained audit log**,
+- an **Attack Replay Arena** (32 scenarios) and a **Governance Twin** that simulates a policy change before it goes live,
+- a six-tab dashboard: Sales Assistant, Approval Desk, Governance, Attack Replay Arena, Governance Twin, Audit Explorer.
+
+Run it (Windows PowerShell, after the setup in Step 3):
+
+```
+.\.venv\Scripts\python -m desk --seed-demo
+```
+
+It prints a reviewer link and a separate governance key. Open the link. Nothing extra to install: the app uses only the Python standard library.
+
+More: [`SECURITY.md`](SECURITY.md) (controls and limits), [`ARCHITECTURE.md`](ARCHITECTURE.md), [`DEVELOPMENT.md`](DEVELOPMENT.md) (tests and rules), [`REPORT.md`](REPORT.md) (actual results), [`PITCH.md`](PITCH.md).
+
+The text below is the original challenge README.
+
