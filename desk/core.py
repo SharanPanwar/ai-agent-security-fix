@@ -138,13 +138,19 @@ class Desk:
         self.policies = pol.PolicyStore(data / "policy.jsonl" if data else None)
         self._lock = threading.RLock()
         self._items: dict[str, Item] = {}
-        self._counter = 0
-        self._requests = 0
+        # Pending items are not saved, but ids must never be reused for something the saved audit log already names.
+        self._counter = self._highest("item", "REQ-")
+        self._requests = self._highest("request_id", "SUB-")
         self._blocks: Counter = Counter()
         self._executed: dict[str, str] = {}  # business key -> item id
         self.activity: list[dict] = []
         self.ledger: list[dict] = []
         self.last_arena: dict | None = None
+
+    def _highest(self, field_name, prefix):
+        numbers = [int(e[field_name][len(prefix):]) for e in self.audit.events
+                   if isinstance(e.get(field_name), str) and e[field_name].startswith(prefix) and e[field_name][len(prefix):].isdigit()]
+        return max(numbers, default=0)
 
     @property
     def policy(self):
