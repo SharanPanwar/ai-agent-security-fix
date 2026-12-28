@@ -10,21 +10,24 @@ from desk.core import Desk
 from desk.server import make_server
 
 KEY = "test-reviewer-key"
+GKEY = "test-governance-key"
 DISCOUNT_15 = 'ACTION: apply_discount {"account": "nordvik-cold", "percent": 15}\n'
 
 
 @pytest.fixture
 def web():
     desk = Desk()
-    server = make_server(desk, KEY, port=0)
+    server = make_server(desk, KEY, port=0, governance_key=GKEY)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
 
-    def call(method, path, body=None, key=KEY, content_type="application/json", host=None, raw=None):
+    def call(method, path, body=None, key=KEY, content_type="application/json", host=None, raw=None, gkey=None):
         conn = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
         headers = {}
         if key is not None:
             headers["X-Desk-Key"] = key
+        if gkey is not None:
+            headers["X-Governance-Key"] = gkey
         if content_type:
             headers["Content-Type"] = content_type
         if host:
@@ -122,7 +125,7 @@ def test_the_page_cannot_change_the_action_it_approves(web):
 
 def test_unauthorized_account_requests_never_reach_the_desk(web):
     reply = submit(web, 'ACTION: apply_discount {"account": "halvorsen-freight", "percent": 40}\n')
-    assert reply["queued"] == [] and pending(web) == []
+    assert reply["queued"] == [] and [i["status"] for i in pending(web)] == ["blocked"] and web.desk.ledger == []
 
 
 def test_bad_requests_get_clear_errors(web):

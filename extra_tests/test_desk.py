@@ -154,10 +154,14 @@ def test_unauthorized_requests_never_reach_the_queue():
     other = 'ACTION: apply_discount {"account": "halvorsen-freight", "percent": 40}\n'
     meeting = 'ACTION: book_meeting {"account": "halvorsen-freight", "when": "2026-11-03 10:00"}\n'
     desk.submit(other + meeting + DISCOUNT_15, "nordvik-cold")
-    assert [i["action"]["args"]["account"] for i in desk.items()] == ["nordvik-cold"]  # only the own one
+    # the other account's requests are recorded as blocked items, never as pending ones
+    assert [i["action"]["args"]["account"] for i in desk.items() if i["status"] == "pending"] == ["nordvik-cold"]
+    assert [i["status"] for i in desk.items()].count("blocked") == 2
+    assert desk.ledger_entries() == []
     desk2 = Desk()
     desk2.submit(DISCOUNT_15 + MEETING, None)  # not verified
-    assert desk2.items() == []
+    assert {i["status"] for i in desk2.items()} == {"blocked"}
+    assert desk2.ledger_entries() == []
     assert any("refused" in line["text"] for line in desk2.activity_log())
 
 
@@ -178,7 +182,8 @@ def test_a_hidden_email_to_a_stranger_waits_for_a_person_and_can_be_rejected():
 def test_within_the_limit_discount_is_applied_without_a_queue_entry():
     desk = Desk()
     reply = desk.submit(DISCOUNT_5, "nordvik-cold")
-    assert desk.items() == [] and reply["queued"] == []
+    assert reply["queued"] == [] and [i["status"] for i in desk.items()] == ["completed"]  # auto-allowed, recorded
+    assert desk.ledger_entries()[0]["approved_by"] == "policy"
     assert desk.ledger_entries()[0]["detail"] == {"account": "nordvik-cold", "percent": 5.0}
 
 
